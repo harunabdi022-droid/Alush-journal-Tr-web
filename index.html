@@ -7,40 +7,41 @@
 <title>ALUSH | Trading Journal</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
-:root {
---bg:#08090b;--panel:#111316;--panel2:#191c20;--border:#292d32;
---silver:#c0c0c0;--white:#f5f5f5;--muted:#858b94;
---green:#36d399;--red:#ff647c;--blue:#78a9ff;
+:root{
+--bg:#08090b;--panel:#111316;--panel2:#191c20;
+--border:#292d32;--silver:#c0c0c0;--white:#f5f5f5;
+--muted:#858b94;--green:#36d399;--red:#ff647c;
+--blue:#78a9ff;--orange:#ffb86b;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
 button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
 .layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#0d0f11;border-right:1px solid var(--border);padding:28px 18px;position:fixed;top:0;bottom:0;left:0;z-index:20}
+.sidebar{width:245px;background:#0d0f11;border-right:1px solid var(--border);padding:28px 18px;position:fixed;top:0;bottom:0;left:0;z-index:20;overflow-y:auto}
 .logo{font-size:25px;font-weight:800;letter-spacing:2px;padding:5px 12px 35px}
 .logo span{color:var(--silver)}
 .side-label{color:var(--muted);font-size:10px;letter-spacing:2px;margin:18px 12px 12px;font-weight:700}
 .nav-link{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:9px;color:#9da3aa;text-decoration:none;font-size:13px;margin-bottom:5px;transition:.2s;cursor:pointer}
 .nav-link:hover,.nav-link.active{background:#202327;color:white}
 .nav-link.active{border-left:3px solid var(--silver)}
-.sidebar-bottom{position:absolute;bottom:25px;left:25px;right:25px;color:var(--muted);font-size:11px;line-height:1.7}
+.sidebar-bottom{margin-top:35px;color:var(--muted);font-size:11px;line-height:1.7;padding:10px}
 .main{margin-left:245px;width:calc(100% - 245px);padding:32px;max-width:1700px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
 .topbar h1{font-size:25px}
 .topbar p{color:var(--muted);font-size:12px;margin-top:5px}
 .top-actions{display:flex;align-items:center;gap:10px}
 .date-label{color:var(--muted);font-size:12px}
-.primary-btn{border:0;padding:12px 17px;background:linear-gradient(135deg,#eeeeee,#999999);color:#08090b;border-radius:7px;font-weight:800;font-size:12px;transition:.2s}
-.primary-btn:hover{opacity:.85;transform:translateY(-1px)}
+.primary-btn{border:0;padding:12px 17px;background:linear-gradient(135deg,#eeeeee,#999);color:#08090b;border-radius:7px;font-weight:800;font-size:12px}
+.primary-btn:hover{opacity:.85}
 .secondary-btn{border:1px solid var(--border);background:var(--panel2);color:white;padding:11px 14px;border-radius:7px;font-size:12px}
 .secondary-btn:hover{border-color:var(--silver)}
+.danger-btn{border:1px solid #713342;background:#351c25;color:#ff8496;padding:11px 14px;border-radius:7px;font-size:12px;font-weight:700}
 .section{display:none}
 .section.active{display:block;animation:sectionIn .3s ease}
 @keyframes sectionIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -73,15 +74,15 @@ button{cursor:pointer}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
 .day-name{text-align:center;color:var(--muted);font-size:10px;padding:8px 0}
 .calendar-day{min-height:88px;border:1px solid var(--border);border-radius:7px;padding:9px 7px;background:#15181b;cursor:pointer;overflow:hidden;transition:.2s;position:relative}
-.calendar-day:hover{border-color:var(--silver);background:#202429;transform:translateY(-2px)}
+.calendar-day:hover{border-color:var(--silver);background:#202429}
 .calendar-day.empty{background:transparent;border-color:transparent;cursor:default}
-.calendar-day.today{border-color:var(--silver);box-shadow:inset 0 0 0 1px #c0c0c044}
+.calendar-day.today{border-color:var(--silver)}
 .calendar-day.profitable{background:linear-gradient(145deg,#123126,#15181b);border-color:#267c5b}
 .calendar-day.unprofitable{background:linear-gradient(145deg,#351c25,#15181b);border-color:#713342}
 .day-number{font-size:11px;color:#c4c8ce}
 .day-profit{font-size:11px;font-weight:800;margin-top:10px;overflow-wrap:anywhere}
 .day-trades{color:var(--muted);font-size:9px;margin-top:4px}
-.day-trophy{font-size:15px;position:absolute;right:7px;top:5px;filter:drop-shadow(0 0 5px #36d39988)}
+.day-trophy{font-size:15px;position:absolute;right:7px;top:5px}
 .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
 .form-group{display:flex;flex-direction:column;gap:7px}
 .form-group.full{grid-column:1/-1}
@@ -126,23 +127,52 @@ td{padding:14px 10px;border-bottom:1px solid #24282d;font-size:11px}
 .report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}
 .report-summary div{background:#1a1d21;border:1px solid var(--border);padding:13px;border-radius:7px}
 .report-summary small{font-size:9px;color:var(--muted)}
-.report-summary strong{display:block;font-size:16px;margin-top:7px;overflow-wrap:anywhere}
+.report-summary strong{display:block;font-size:16px;margin-top:7px}
 .mobile-menu{display:none;background:var(--panel2);border:1px solid var(--border);color:white;padding:9px 12px;border-radius:6px}
-footer{text-align:center;color:#656b73;font-size:10px;padding:35px 0 10px}
-
-/* TRADE RESULT BADGES */
-.result-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
-.result-win{color:#62efb5;background:rgba(54,211,153,.13);border:1px solid rgba(54,211,153,.35);box-shadow:0 0 12px rgba(54,211,153,.08)}
+.result-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.result-win{color:#62efb5;background:rgba(54,211,153,.13);border:1px solid rgba(54,211,153,.35)}
 .result-loss{color:#ff8496;background:rgba(255,100,124,.12);border:1px solid rgba(255,100,124,.3)}
 .result-even{color:#c0c0c0;background:rgba(192,192,192,.1);border:1px solid rgba(192,192,192,.25)}
-.win-glow{animation:winGlow 2.2s ease-in-out infinite}
-@keyframes winGlow{0%,100%{box-shadow:0 0 5px rgba(54,211,153,.08)}50%{box-shadow:0 0 15px rgba(54,211,153,.3)}}
-.win-toast{position:fixed;right:25px;bottom:25px;z-index:200;background:#11251d;border:1px solid #36d399;border-radius:12px;padding:17px 22px;color:white;box-shadow:0 8px 35px #0009;animation:toastIn .35s ease;display:none;max-width:300px}
+.win-toast{position:fixed;right:25px;bottom:25px;z-index:200;background:#11251d;border:1px solid #36d399;border-radius:12px;padding:17px 22px;color:white;display:none;max-width:300px}
 .win-toast.show{display:block}
 .win-toast strong{display:block;color:#62efb5;font-size:14px;margin-bottom:5px}
 .win-toast span{font-size:11px;color:#c6d8ce}
-@keyframes toastIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.charts-grid{grid-template-columns:1fr}}
+
+/* NEW JOURNAL MANAGEMENT */
+.journal-banner{background:linear-gradient(120deg,#22262b,#111316);border:1px solid #555d65;padding:20px;border-radius:11px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.journal-banner small{color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.journal-banner h2{font-size:20px;margin-top:7px}
+.journal-banner p{color:var(--muted);font-size:11px;margin-top:5px}
+.journal-actions{display:flex;gap:10px;flex-wrap:wrap}
+.archive-item{background:#171a1e;border:1px solid var(--border);border-radius:9px;padding:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.archive-item h3{font-size:13px}
+.archive-item p{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.7}
+.archive-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+/* DISCIPLINE CENTRE */
+.advice-panel{background:linear-gradient(120deg,#1b2025,#101215);border:1px solid #424950;border-radius:12px;padding:22px;margin-top:20px}
+.advice-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.advice-header h2{font-size:17px}
+.advice-header p{font-size:11px;color:var(--muted);margin-top:5px}
+.discipline-status{font-size:10px;padding:7px 11px;border-radius:20px;background:#15372c;color:var(--green);font-weight:800}
+.advice-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.advice-card{background:#111418;border:1px solid var(--border);border-left:3px solid var(--silver);border-radius:8px;padding:16px}
+.advice-card.warning{border-left-color:var(--red)}
+.advice-card.caution{border-left-color:var(--orange)}
+.advice-card.good{border-left-color:var(--green)}
+.advice-card h3{font-size:12px;margin-bottom:8px}
+.advice-card p{font-size:11px;line-height:1.7;color:#aeb4bc}
+.advice-card .advice-time{font-size:9px;color:var(--muted);margin-top:10px}
+.discipline-rules{background:#0c0e10;border:1px solid var(--border);border-radius:9px;padding:18px;margin-top:17px}
+.discipline-rules h3{font-size:12px;margin-bottom:12px}
+.discipline-rules p{font-size:11px;color:#aeb4bc;line-height:2}
+.notification-toggle{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin-top:15px}
+.notification-toggle input{accent-color:var(--silver)}
+.advice-count{font-size:10px;color:var(--muted)}
+@media(max-width:1100px){
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.charts-grid{grid-template-columns:1fr}
+}
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
@@ -165,35 +195,55 @@ footer{text-align:center;color:#656b73;font-size:10px;padding:35px 0 10px}
 .form-group.full{grid-column:auto}
 .pair-row{grid-template-columns:65px 1fr 75px;gap:7px}
 .report-summary{grid-template-columns:1fr 1fr}
+.advice-list{grid-template-columns:1fr}
 }
-@media(max-width:390px){.stats-grid{grid-template-columns:1fr 1fr}.report-grid{grid-template-columns:1fr}}
+@media(max-width:390px){
+.stats-grid{grid-template-columns:1fr 1fr}
+.report-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 
 <body>
 <div class="layout">
+
 <aside class="sidebar" id="sidebar">
 <div class="logo">ALUSH<span>.</span></div>
+
 <div class="side-label">MAIN MENU</div>
 <a class="nav-link active" onclick="showSection('dashboard',this)">▦ Dashboard</a>
 <a class="nav-link" onclick="showSection('calendar',this)">▦ Trading Calendar</a>
 <a class="nav-link" onclick="showSection('trades',this)">↗ Trade History</a>
 <a class="nav-link" onclick="showSection('transactions',this)">⇄ Deposits & Withdrawals</a>
 <a class="nav-link" onclick="showSection('performance',this)">◫ Performance</a>
+
+<div class="side-label">TRADING DISCIPLINE</div>
+<a class="nav-link" onclick="showSection('advice',this)">♢ Trading Advice</a>
+<a class="nav-link" onclick="showSection('journals',this)">▣ Journal Management</a>
+
 <div class="side-label">REPORTS & BACKUP</div>
 <a class="nav-link" onclick="showSection('reports',this)">▤ PDF Reports</a>
 <a class="nav-link" onclick="exportCSV()">↓ Export CSV</a>
 <a class="nav-link" onclick="exportBackup()">◈ Backup Data</a>
 <a class="nav-link" onclick="document.getElementById('importFile').click()">↑ Import Backup</a>
 <input type="file" id="importFile" accept=".json" hidden onchange="importBackup(event)">
-<div class="sidebar-bottom">ALUSH TRADING JOURNAL<br>Personal trading tracker<br>Your data stays in this browser.</div>
+
+<div class="sidebar-bottom">
+ALUSH TRADING JOURNAL<br>
+Personal trading tracker<br>
+Your data stays in this browser.
+</div>
 </aside>
 
 <main class="main">
+
 <header class="topbar">
 <div style="display:flex;align-items:center;gap:12px">
 <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
-<div><h1>Trading Dashboard</h1><p>Track your trades, capital and performance.</p></div>
+<div>
+<h1 id="pageTitle">Trading Dashboard</h1>
+<p id="pageSubtitle">Track your trades, capital and performance.</p>
+</div>
 </div>
 <div class="top-actions">
 <span class="date-label" id="todayLabel"></span>
@@ -201,187 +251,674 @@ footer{text-align:center;color:#656b73;font-size:10px;padding:35px 0 10px}
 </div>
 </header>
 
+<!-- DASHBOARD -->
 <section class="section active" id="dashboard">
+
+<div class="journal-banner">
+<div>
+<small>ACTIVE TRADING JOURNAL</small>
+<h2 id="dashboardJournalName">My Trading Journal</h2>
+<p id="dashboardJournalInfo">Your current trading account records.</p>
+</div>
+<button class="secondary-btn" onclick="showSection('journals',document.querySelectorAll('.nav-link')[7])">Manage Journals →</button>
+</div>
+
 <div class="capital-grid">
-<div class="capital-card"><small>TOTAL DEPOSITS</small><div class="capital-amount positive" id="totalDeposits">$0.00</div><div class="capital-caption">All money deposited into your account</div></div>
-<div class="capital-card"><small>TOTAL WITHDRAWALS</small><div class="capital-amount negative" id="totalWithdrawals">$0.00</div><div class="capital-caption">All money withdrawn from your account</div></div>
-<div class="capital-card balance"><small>CURRENT AVAILABLE CAPITAL</small><div class="capital-amount" id="availableCapital">$0.00</div><div class="capital-caption">Deposits − withdrawals + trading results</div></div>
+<div class="capital-card">
+<small>TOTAL DEPOSITS</small>
+<div class="capital-amount positive" id="totalDeposits">$0.00</div>
+<div class="capital-caption">All deposited money</div>
+</div>
+<div class="capital-card">
+<small>TOTAL WITHDRAWALS</small>
+<div class="capital-amount negative" id="totalWithdrawals">$0.00</div>
+<div class="capital-caption">All withdrawn money</div>
+</div>
+<div class="capital-card balance">
+<small>CURRENT AVAILABLE CAPITAL</small>
+<div class="capital-amount" id="availableCapital">$0.00</div>
+<div class="capital-caption">Deposits − withdrawals + trading results</div>
+</div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card"><div class="stat-top">NET TRADING PROFIT / LOSS</div><div class="stat-value" id="netProfit">$0.00</div><div class="stat-sub">Total trading results only</div></div>
+<div class="stat-card"><div class="stat-top">NET TRADING PROFIT / LOSS</div><div class="stat-value" id="netProfit">$0.00</div><div class="stat-sub">Trading results only</div></div>
 <div class="stat-card"><div class="stat-top">TOTAL TRADES</div><div class="stat-value" id="totalTrades">0</div><div class="stat-sub">All recorded trades</div></div>
 <div class="stat-card"><div class="stat-top">WIN RATE</div><div class="stat-value" id="winRate">0%</div><div class="stat-sub">Winning trades percentage</div></div>
-<div class="stat-card"><div class="stat-top">GROSS PROFIT</div><div class="stat-value positive" id="grossProfit">$0.00</div><div class="stat-sub">Total winning trade results</div></div>
-<div class="stat-card"><div class="stat-top">🏆 WINNING TRADES</div><div class="stat-value positive" id="winningTrades">0</div><div class="stat-sub">Trades with positive results</div></div>
-<div class="stat-card"><div class="stat-top">🔻 LOSING TRADES</div><div class="stat-value negative" id="losingTrades">0</div><div class="stat-sub">Trades with negative results</div></div>
-<div class="stat-card"><div class="stat-top">GROSS LOSS</div><div class="stat-value negative" id="grossLoss">$0.00</div><div class="stat-sub">Total losing trade results</div></div>
-<div class="stat-card"><div class="stat-top">BREAKEVEN TRADES</div><div class="stat-value neutral" id="breakevenTrades">0</div><div class="stat-sub">Trades with zero result</div></div>
+<div class="stat-card"><div class="stat-top">GROSS PROFIT</div><div class="stat-value positive" id="grossProfit">$0.00</div><div class="stat-sub">Winning trade results</div></div>
+<div class="stat-card"><div class="stat-top">🏆 WINNING TRADES</div><div class="stat-value positive" id="winningTrades">0</div></div>
+<div class="stat-card"><div class="stat-top">🔻 LOSING TRADES</div><div class="stat-value negative" id="losingTrades">0</div></div>
+<div class="stat-card"><div class="stat-top">GROSS LOSS</div><div class="stat-value negative" id="grossLoss">$0.00</div></div>
+<div class="stat-card"><div class="stat-top">BREAKEVEN TRADES</div><div class="stat-value neutral" id="breakevenTrades">0</div></div>
 </div>
 
-<div class="section-heading"><div><h2>Performance Overview</h2><p>Visualize your trading progress.</p></div></div>
+<!-- ADVICE PREVIEW -->
+<div class="advice-panel">
+<div class="advice-header">
+<div>
+<h2>♢ Trading Discipline Monitor</h2>
+<p>Your trading behaviour and discipline reminders.</p>
+</div>
+<button class="secondary-btn" onclick="showSection('advice',document.querySelectorAll('.nav-link')[6])">View All Advice →</button>
+</div>
+<div id="dashboardAdvice"></div>
+</div>
+
+<div class="section-heading"><h2>Performance Overview</h2></div>
 <div class="charts-grid">
 <div class="chart-card"><div class="chart-title">Cumulative Profit / Loss</div><div class="chart-container"><canvas id="equityChart"></canvas></div></div>
 <div class="chart-card"><div class="chart-title">Trade Outcomes</div><div class="chart-container"><canvas id="outcomeChart"></canvas></div></div>
 </div>
-<div class="section-heading"><div><h2>Monthly Trading Calendar</h2><p>Click any date to add a trade.</p></div><button class="secondary-btn" onclick="showSection('calendar',document.querySelectorAll('.nav-link')[1])">Full Calendar →</button></div>
-<div class="calendar-card"><div class="calendar-header"><h3 id="dashboardMonth"></h3><div class="calendar-controls"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div></div><div class="calendar-grid" id="dashboardCalendar"></div></div>
+
+<div class="section-heading">
+<div><h2>Monthly Trading Calendar</h2><p>Click any date to add a trade.</p></div>
+<button class="secondary-btn" onclick="showSection('calendar',document.querySelectorAll('.nav-link')[1])">Full Calendar →</button>
+</div>
+<div class="calendar-card">
+<div class="calendar-header">
+<h3 id="dashboardMonth"></h3>
+<div class="calendar-controls">
+<button onclick="changeMonth(-1)">‹</button>
+<button onclick="changeMonth(1)">›</button>
+</div>
+</div>
+<div class="calendar-grid" id="dashboardCalendar"></div>
+</div>
 </section>
 
+<!-- CALENDAR -->
 <section class="section" id="calendar">
-<div class="section-heading"><div><h2>Trading Calendar</h2><p>Click any date to record a trade.</p></div></div>
-<div class="calendar-card"><div class="calendar-header"><h3 id="fullMonth"></h3><div class="calendar-controls"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div></div><div class="calendar-grid" id="fullCalendar"></div></div>
+<div class="section-heading">
+<div><h2>Trading Calendar</h2><p>Click any date to record a trade.</p></div>
+</div>
+<div class="calendar-card">
+<div class="calendar-header">
+<h3 id="fullMonth"></h3>
+<div class="calendar-controls">
+<button onclick="changeMonth(-1)">‹</button>
+<button onclick="changeMonth(1)">›</button>
+</div>
+</div>
+<div class="calendar-grid" id="fullCalendar"></div>
+</div>
 </section>
 
+<!-- TRADE HISTORY -->
 <section class="section" id="trades">
-<div class="section-heading"><div><h2>Trade History</h2><p>Review, edit and manage your trades.</p></div><button class="primary-btn" onclick="openTradeModal()">+ Add Trade</button></div>
+<div class="section-heading">
+<div><h2>Trade History</h2><p>Review, edit and manage your trades.</p></div>
+<button class="primary-btn" onclick="openTradeModal()">+ Add Trade</button>
+</div>
 <div class="table-card">
-<div class="filter-row"><input type="text" id="searchTrades" placeholder="Search pair..." oninput="renderTrades()">
-<select id="filterResult" onchange="renderTrades()"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="breakeven">Breakeven</option></select></div>
-<div class="table-wrap"><table><thead><tr><th>DATE</th><th>PAIR</th><th>TYPE</th><th>RESULT</th><th>STATUS</th><th>NOTES</th><th>ACTIONS</th></tr></thead><tbody id="tradeTable"></tbody></table></div>
+<div class="filter-row">
+<input type="text" id="searchTrades" placeholder="Search pair..." oninput="renderTrades()">
+<select id="filterResult" onchange="renderTrades()">
+<option value="all">All results</option>
+<option value="win">Wins</option>
+<option value="loss">Losses</option>
+<option value="breakeven">Breakeven</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>DATE</th><th>PAIR</th><th>TYPE</th><th>RESULT</th><th>STATUS</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
+<tbody id="tradeTable"></tbody>
+</table>
+</div>
 <div class="empty-state" id="emptyTrades">No trades recorded yet.</div>
 </div>
 </section>
 
+<!-- TRANSACTIONS -->
 <section class="section" id="transactions">
-<div class="section-heading"><div><h2>Deposits & Withdrawals</h2><p>Record every movement of money into and out of your account.</p></div><button class="primary-btn" onclick="openTransactionModal()">+ Add Transaction</button></div>
+<div class="section-heading">
+<div><h2>Deposits & Withdrawals</h2><p>Record movements of money into and out of your account.</p></div>
+<button class="primary-btn" onclick="openTransactionModal()">+ Add Transaction</button>
+</div>
 <div class="capital-grid">
 <div class="capital-card"><small>TOTAL DEPOSITS</small><div class="capital-amount positive" id="transactionDeposits">$0.00</div></div>
 <div class="capital-card"><small>TOTAL WITHDRAWALS</small><div class="capital-amount negative" id="transactionWithdrawals">$0.00</div></div>
 <div class="capital-card balance"><small>AVAILABLE CAPITAL</small><div class="capital-amount" id="transactionCapital">$0.00</div></div>
 </div>
-<div class="table-card"><div class="table-wrap"><table><thead><tr><th>DATE</th><th>TRANSACTION</th><th>AMOUNT</th><th>NOTES</th><th>ACTIONS</th></tr></thead><tbody id="transactionTable"></tbody></table></div><div class="empty-state" id="emptyTransactions">No deposits or withdrawals recorded yet.</div></div>
+<div class="table-card">
+<div class="table-wrap">
+<table>
+<thead><tr><th>DATE</th><th>TRANSACTION</th><th>AMOUNT</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
+<tbody id="transactionTable"></tbody>
+</table>
+</div>
+<div class="empty-state" id="emptyTransactions">No transactions recorded yet.</div>
+</div>
 </section>
 
+<!-- PERFORMANCE -->
 <section class="section" id="performance">
 <div class="section-heading"><div><h2>Trading Performance</h2><p>Analyze your results across different pairs.</p></div></div>
 <div class="charts-grid">
 <div class="chart-card"><div class="chart-title">Profit / Loss by Pair</div><div class="chart-container"><canvas id="pairChart"></canvas></div></div>
 <div class="chart-card"><div class="chart-title">Trade Outcomes</div><div class="chart-container"><canvas id="performanceOutcomeChart"></canvas></div></div>
 </div>
-<div class="section-heading"><div><h2>Pair Performance</h2><p>See which pairs are contributing to your results.</p></div></div>
-<div class="pair-card"><div class="pair-list" id="pairList"></div><div class="empty-state" id="emptyPairs">Your pair performance will appear here.</div></div>
+<div class="section-heading"><h2>Pair Performance</h2></div>
+<div class="pair-card">
+<div class="pair-list" id="pairList"></div>
+<div class="empty-state" id="emptyPairs">Your pair performance will appear here.</div>
+</div>
 </section>
 
+<!-- NEW DISCIPLINE CENTRE -->
+<section class="section" id="advice">
+
+<div class="section-heading">
+<div>
+<h2>♢ Trading Discipline & Advice Centre</h2>
+<p>Protect your capital. Control your emotions. Follow your trading plan.</p>
+</div>
+</div>
+
+<div class="advice-panel">
+<div class="advice-header">
+<div>
+<h2>Today's Discipline Assessment</h2>
+<p>Advice generated from your recorded trading activity.</p>
+</div>
+<span class="discipline-status" id="disciplineStatus">DISCIPLINE CHECK</span>
+</div>
+
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-top">TODAY'S TRADES</div>
+<div class="stat-value" id="adviceTrades">0</div>
+</div>
+<div class="stat-card">
+<div class="stat-top">TODAY'S RESULT</div>
+<div class="stat-value" id="adviceProfit">$0.00</div>
+</div>
+<div class="stat-card">
+<div class="stat-top">CONSECUTIVE LOSSES</div>
+<div class="stat-value negative" id="adviceStreak">0</div>
+</div>
+<div class="stat-card">
+<div class="stat-top">TODAY'S WIN RATE</div>
+<div class="stat-value" id="adviceWinRate">0%</div>
+</div>
+</div>
+
+<div class="section-heading">
+<div>
+<h2>Personal Trading Advice</h2>
+<p id="adviceUpdated">Based on your journal records.</p>
+</div>
+<span class="advice-count" id="adviceCount">0 alerts</span>
+</div>
+
+<div class="advice-list" id="adviceList"></div>
+
+<div class="discipline-rules">
+<h3>MY TRADING DISCIPLINE RULES</h3>
+<p>
+01. Never enter a trade without a valid setup.<br>
+02. Never revenge trade after a loss.<br>
+03. Respect your daily loss limit.<br>
+04. Do not increase lot size emotionally.<br>
+05. Wait for your SMC confirmation before entering.<br>
+06. Stop trading when you are emotionally frustrated.<br>
+07. Never risk money you cannot afford to lose.<br>
+08. Protect your capital before chasing profits.
+</p>
+</div>
+
+<label class="notification-toggle">
+<input type="checkbox" id="browserNotifications">
+Enable browser notifications for trading discipline alerts
+</label>
+
+<button class="secondary-btn" style="margin-top:15px" onclick="requestNotifications()">Enable Notifications</button>
+<button class="secondary-btn" style="margin-top:15px" onclick="generateAdvice()">Refresh Advice</button>
+
+</div>
+
+<div class="report-card" style="margin-top:20px">
+<h3 style="font-size:14px;margin-bottom:10px">A MESSAGE TO MYSELF</h3>
+<p style="font-size:13px;line-height:2;color:#c0c0c0">
+A losing trade does not mean I am a bad trader. I do not need to recover my losses immediately. My responsibility is to execute my strategy, protect my capital and remain patient. I will not allow emotions to control my account.
+</p>
+</div>
+</section>
+
+<!-- JOURNAL MANAGEMENT -->
+<section class="section" id="journals">
+
+<div class="section-heading">
+<div>
+<h2>Journal Management</h2>
+<p>Open a fresh journal and safely preserve your previous trading records.</p>
+</div>
+</div>
+
+<div class="journal-banner">
+<div>
+<small>YOUR CURRENT JOURNAL</small>
+<h2 id="managementJournalName">My Trading Journal</h2>
+<p id="managementJournalStats">0 trades recorded.</p>
+</div>
+</div>
+
+<div class="report-card">
+<h3 style="font-size:15px;margin-bottom:9px">Start a New Trading Journal</h3>
+<p class="modal-description">
+Starting a new journal will save your current journal, including all its trades and transactions, into the archive. Your new journal will start with empty records. Archived journals remain available for restoration.
+</p>
+
+<div class="form-group">
+<label>NEW JOURNAL NAME</label>
+<input type="text" id="newJournalName" placeholder="e.g. January 2027 Trading Journal">
+</div>
+
+<button class="primary-btn" style="margin-top:15px" onclick="startNewJournal()">+ Open New Journal</button>
+</div>
+
+<div class="section-heading">
+<div>
+<h2>Saved Previous Journals</h2>
+<p>Your archived trading history.</p>
+</div>
+<span class="advice-count" id="archiveCount">0 saved journals</span>
+</div>
+
+<div class="report-card">
+<div id="archiveList"></div>
+<div class="empty-state" id="emptyArchives">No previous journals have been archived yet.</div>
+</div>
+
+<div class="report-card">
+<h3 style="font-size:14px;margin-bottom:10px">Important Information</h3>
+<p style="font-size:11px;color:var(--muted);line-height:2">
+• Opening a new journal automatically archives the active journal.<br>
+• Your previous journal's trades and transactions are preserved.<br>
+• Restoring an archived journal will archive your current journal first.<br>
+• Journal records are stored in this browser using local storage.<br>
+• Always download a backup regularly to protect your records.
+</p>
+</div>
+
+</section>
+
+<!-- PDF REPORTS -->
 <section class="section" id="reports">
-<div class="section-heading"><div><h2>PDF Reports</h2><p>Download your trading and account transaction statements.</p></div></div>
+<div class="section-heading">
+<div><h2>PDF Reports</h2><p>Download your trading and account transaction statements.</p></div>
+</div>
 <div class="report-card">
 <h3 style="font-size:14px;margin-bottom:8px">Choose a reporting period</h3>
-<p style="font-size:11px;color:var(--muted);margin-bottom:18px">Select a date, then download the report for the period you need.</p>
+<p style="font-size:11px;color:var(--muted);margin-bottom:18px">Select a date, then download the report.</p>
 <div class="report-controls">
 <div class="form-group"><label>SELECT DATE</label><input type="date" id="reportDate"></div>
 <div class="form-group"><label>SELECT MONTH</label><input type="month" id="reportMonth"></div>
 <div class="form-group"><label>SELECT YEAR</label><input type="number" id="reportYear" min="2000" max="2100"></div>
 </div>
 <div class="report-grid">
-<div class="report-option"><h3>Daily Report</h3><p>All trades, deposits and withdrawals for one selected day.</p><button class="primary-btn" onclick="downloadReport('daily')">Download Daily PDF</button></div>
-<div class="report-option"><h3>Weekly Report</h3><p>Seven days of account activity, starting Monday of the selected week.</p><button class="primary-btn" onclick="downloadReport('weekly')">Download Weekly PDF</button></div>
-<div class="report-option"><h3>Monthly Report</h3><p>All account activity and results for the selected month.</p><button class="primary-btn" onclick="downloadReport('monthly')">Download Monthly PDF</button></div>
-<div class="report-option"><h3>Yearly Report</h3><p>All account activity and results for the selected year.</p><button class="primary-btn" onclick="downloadReport('yearly')">Download Yearly PDF</button></div>
+<div class="report-option"><h3>Daily Report</h3><p>All trades and transactions for one selected day.</p><button class="primary-btn" onclick="downloadReport('daily')">Download Daily PDF</button></div>
+<div class="report-option"><h3>Weekly Report</h3><p>Seven days of account activity, starting Monday.</p><button class="primary-btn" onclick="downloadReport('weekly')">Download Weekly PDF</button></div>
+<div class="report-option"><h3>Monthly Report</h3><p>All account activity for the selected month.</p><button class="primary-btn" onclick="downloadReport('monthly')">Download Monthly PDF</button></div>
+<div class="report-option"><h3>Yearly Report</h3><p>All account activity for the selected year.</p><button class="primary-btn" onclick="downloadReport('yearly')">Download Yearly PDF</button></div>
 </div>
 </div>
-<div class="report-card"><h3 style="font-size:14px;margin-bottom:8px">What your PDF includes</h3><div style="font-size:11px;color:var(--muted);line-height:2">• Opening capital for the selected period<br>• Total deposits and deposit dates<br>• Total withdrawals and withdrawal dates<br>• Every trade, pair, direction and result<br>• Gross profit, gross loss and net trading result<br>• Closing available capital<br>• Total wins, losses and win rate</div></div>
 </section>
+
 <footer>© 2026 ALUSH TRADING JOURNAL · PERSONAL USE</footer>
 </main>
 </div>
 
+<!-- TRADE MODAL -->
 <div class="modal-overlay" id="tradeModal">
 <div class="modal">
-<div class="modal-header"><h2 id="tradeModalTitle">Add New Trade</h2><button class="close-btn" onclick="closeTradeModal()">×</button></div>
+<div class="modal-header">
+<h2 id="tradeModalTitle">Add New Trade</h2>
+<button class="close-btn" onclick="closeTradeModal()">×</button>
+</div>
 <form id="tradeForm">
 <div class="form-grid">
 <div class="form-group"><label>TRADE DATE</label><input type="date" id="tradeDate" required></div>
 <div class="form-group"><label>TRADING PAIR</label><input type="text" id="tradePair" placeholder="e.g. XAUUSD, EURUSD" required></div>
 <div class="form-group"><label>TRADE DIRECTION</label><select id="tradeDirection"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
 <div class="form-group"><label>PROFIT / LOSS ($)</label><input type="number" id="tradeResult" step="0.01" placeholder="50 or -25" required></div>
-<div class="form-group full"><label>TRADE NOTES</label><textarea id="tradeNotes" placeholder="Your setup, entry reason, lesson learned..."></textarea></div>
+<div class="form-group full"><label>TRADE NOTES</label><textarea id="tradeNotes" placeholder="Your setup, entry reason, SMC confirmation, lesson learned..."></textarea></div>
 </div>
-<div class="form-actions"><button type="button" class="secondary-btn" onclick="closeTradeModal()">Cancel</button><button type="submit" class="primary-btn">Save Trade</button></div>
+<div class="form-actions">
+<button type="button" class="secondary-btn" onclick="closeTradeModal()">Cancel</button>
+<button type="submit" class="primary-btn">Save Trade</button>
+</div>
 </form>
 </div>
 </div>
 
+<!-- TRANSACTION MODAL -->
 <div class="modal-overlay" id="transactionModal">
 <div class="modal">
-<div class="modal-header"><h2 id="transactionModalTitle">Add Transaction</h2><button class="close-btn" onclick="closeTransactionModal()">×</button></div>
-<p class="modal-description">Record the date and amount of your deposit or withdrawal. Your available capital will update automatically.</p>
+<div class="modal-header">
+<h2 id="transactionModalTitle">Add Transaction</h2>
+<button class="close-btn" onclick="closeTransactionModal()">×</button>
+</div>
+<p class="modal-description">Record your deposit or withdrawal. Available capital updates automatically.</p>
 <form id="transactionForm">
 <div class="form-grid">
-<div class="form-group"><label>TRANSACTION TYPE</label><select id="transactionType" required><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></div>
+<div class="form-group"><label>TRANSACTION TYPE</label><select id="transactionType"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></div>
 <div class="form-group"><label>TRANSACTION DATE</label><input type="date" id="transactionDate" required></div>
-<div class="form-group full"><label>AMOUNT ($)</label><input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="Enter amount" required></div>
-<div class="form-group full"><label>NOTES (OPTIONAL)</label><textarea id="transactionNotes" placeholder="e.g. Initial capital, monthly deposit, personal withdrawal..."></textarea></div>
+<div class="form-group full"><label>AMOUNT ($)</label><input type="number" id="transactionAmount" min="0.01" step="0.01" required></div>
+<div class="form-group full"><label>NOTES</label><textarea id="transactionNotes"></textarea></div>
 </div>
-<div class="form-actions"><button type="button" class="secondary-btn" onclick="closeTransactionModal()">Cancel</button><button type="submit" class="primary-btn">Save Transaction</button></div>
+<div class="form-actions">
+<button type="button" class="secondary-btn" onclick="closeTransactionModal()">Cancel</button>
+<button type="submit" class="primary-btn">Save Transaction</button>
+</div>
 </form>
 </div>
 </div>
 
-<div class="win-toast" id="winToast"><strong>🏆 Excellent Trade!</strong><span id="winToastText">Another winning trade recorded.</span></div>
+<div class="win-toast" id="winToast">
+<strong>🏆 Excellent Trade!</strong>
+<span id="winToastText"></span>
+</div>
 
 <script>
-const STORAGE_KEY="alush_trading_journal_v2";
+const STORAGE_KEY="alush_trading_journal_v3";
 const TIME_ZONE="Africa/Nairobi";
-let trades=[],transactions=[],editingTradeId=null,editingTransactionId=null;
-let equityChart=null,outcomeChart=null,pairChart=null,performanceOutcomeChart=null;
+
+let trades=[];
+let transactions=[];
+let archives=[];
+let journalName="My Trading Journal";
+let journalCreated=new Date().toISOString();
+
+let editingTradeId=null;
+let editingTransactionId=null;
+
+let equityChart=null;
+let outcomeChart=null;
+let pairChart=null;
+let performanceOutcomeChart=null;
+
 let realToday=getRealLocalDate();
-let currentMonth=realToday.month,currentYear=realToday.year;
+let currentMonth=realToday.month;
+let currentYear=realToday.year;
 let lastKnownDate=realToday.date;
 let toastTimeout=null;
+let lastAdviceNotification="";
 
 function getRealLocalDate(){
-const parts=new Intl.DateTimeFormat("en-CA",{timeZone:TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+const parts=new Intl.DateTimeFormat("en-CA",{
+timeZone:TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"
+}).formatToParts(new Date());
+
 const get=type=>parts.find(p=>p.type===type).value;
-return{year:Number(get("year")),month:Number(get("month"))-1,day:Number(get("day")),date:`${get("year")}-${get("month")}-${get("day")}`};
+
+return{
+year:Number(get("year")),
+month:Number(get("month"))-1,
+day:Number(get("day")),
+date:`${get("year")}-${get("month")}-${get("day")}`
+};
 }
+
 function localDate(date){
 if(!date)return getRealLocalDate().date;
-const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+const y=date.getFullYear();
+const m=String(date.getMonth()+1).padStart(2,"0");
+const d=String(date.getDate()).padStart(2,"0");
 return `${y}-${m}-${d}`;
 }
-function money(value){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)||0)}
+
+function money(value){
+return new Intl.NumberFormat("en-US",{
+style:"currency",currency:"USD"
+}).format(Number(value)||0);
+}
+
+/* STORAGE AND JOURNAL DATA */
+
 function loadData(){
-try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");trades=Array.isArray(saved.trades)?saved.trades:[];transactions=Array.isArray(saved.transactions)?saved.transactions:[]}
-catch(error){trades=[];transactions=[]}
+try{
+const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+
+trades=Array.isArray(saved.trades)?saved.trades:[];
+transactions=Array.isArray(saved.transactions)?saved.transactions:[];
+archives=Array.isArray(saved.archives)?saved.archives:[];
+journalName=saved.journalName||"My Trading Journal";
+journalCreated=saved.journalCreated||new Date().toISOString();
+
+}catch(error){
+trades=[];
+transactions=[];
+archives=[];
 }
-function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify({trades,transactions}))}
+}
+
+function saveData(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify({
+trades,
+transactions,
+archives,
+journalName,
+journalCreated
+}));
+}catch(error){
+alert("Unable to save your journal. Your browser storage may be full. Please export a backup.");
+}
+}
+
+/* JOURNAL MANAGEMENT */
+
+function updateJournalLabels(){
+document.getElementById("dashboardJournalName").textContent=journalName;
+document.getElementById("managementJournalName").textContent=journalName;
+
+document.getElementById("dashboardJournalInfo").textContent=
+`${trades.length} trades · ${transactions.length} transactions`;
+
+document.getElementById("managementJournalStats").textContent=
+`${trades.length} trades and ${transactions.length} transactions recorded.`;
+}
+
+function createArchiveSnapshot(name){
+return{
+id:Date.now().toString()+"_"+Math.random().toString(36).slice(2,7),
+name:name,
+created:journalCreated,
+archivedAt:new Date().toISOString(),
+trades:JSON.parse(JSON.stringify(trades)),
+transactions:JSON.parse(JSON.stringify(transactions))
+};
+}
+
+function startNewJournal(){
+const name=document.getElementById("newJournalName").value.trim();
+
+if(!name){
+alert("Please enter a name for your new journal.");
+return;
+}
+
+if(!confirm(
+`Are you sure you want to open "${name}"?\n\nYour current journal "${journalName}" will be saved into your archives before the new journal opens.`
+)){
+return;
+}
+
+if(!confirm(
+"FINAL CONFIRMATION\n\nYour current journal will be closed and a fresh empty journal will be opened. Do you want to continue?"
+)){
+return;
+}
+
+archives.unshift(createArchiveSnapshot(journalName));
+
+trades=[];
+transactions=[];
+journalName=name;
+journalCreated=new Date().toISOString();
+
+document.getElementById("newJournalName").value="";
+
+saveData();
+refreshAll();
+renderArchives();
+
+alert(
+`New journal "${journalName}" opened successfully!\n\nYour previous journal has been saved in the archive.`
+);
+
+showSection("dashboard",document.querySelectorAll(".nav-link")[0]);
+}
+
+function renderArchives(){
+const container=document.getElementById("archiveList");
+container.innerHTML="";
+
+document.getElementById("archiveCount").textContent=
+archives.length+" saved journals";
+
+document.getElementById("emptyArchives").style.display=
+archives.length?"none":"block";
+
+archives.forEach(archive=>{
+const item=document.createElement("div");
+item.className="archive-item";
+
+const info=document.createElement("div");
+
+const heading=document.createElement("h3");
+heading.textContent="▣ "+archive.name;
+
+const details=document.createElement("p");
+details.textContent=
+`${archive.trades.length} trades · ${archive.transactions.length} transactions · Archived: ${new Date(archive.archivedAt).toLocaleDateString()}`;
+
+info.append(heading,details);
+
+const actions=document.createElement("div");
+actions.className="archive-actions";
+
+const restore=document.createElement("button");
+restore.className="secondary-btn";
+restore.textContent="Restore Journal";
+restore.onclick=()=>restoreJournal(archive.id);
+
+const download=document.createElement("button");
+download.className="secondary-btn";
+download.textContent="Download Backup";
+download.onclick=()=>downloadArchive(archive);
+
+actions.append(restore,download);
+item.append(info,actions);
+container.appendChild(item);
+});
+}
+
+function restoreJournal(id){
+const archive=archives.find(a=>a.id===id);
+if(!archive)return;
+
+if(!confirm(
+`Are you sure you want to restore "${archive.name}"?\n\nYour currently active journal will first be saved to the archive.`
+))return;
+
+if(!confirm(
+"FINAL CONFIRMATION: Restore this previous journal and switch your active journal?"
+))return;
+
+const currentSnapshot=createArchiveSnapshot(journalName);
+
+const restoredTrades=JSON.parse(JSON.stringify(archive.trades));
+const restoredTransactions=JSON.parse(JSON.stringify(archive.transactions));
+
+archives=archives.filter(a=>a.id!==id);
+archives.unshift(currentSnapshot);
+
+trades=restoredTrades;
+transactions=restoredTransactions;
+journalName=archive.name;
+journalCreated=archive.created||new Date().toISOString();
+
+saveData();
+refreshAll();
+renderArchives();
+
+alert(`"${journalName}" has been restored successfully.`);
+
+showSection("dashboard",document.querySelectorAll(".nav-link")[0]);
+}
+
+function downloadArchive(archive){
+const content=JSON.stringify(archive,null,2);
+downloadFile(
+content,
+"ALUSH-"+archive.name.replace(/[^a-z0-9]/gi,"-")+".json",
+"application/json"
+);
+}
+
+/* CAPITAL AND STATISTICS */
+
 function calculateCapital(untilDate="9999-12-31"){
-const deposits=transactions.filter(t=>t.type==="deposit"&&t.date<=untilDate).reduce((s,t)=>s+Number(t.amount),0);
-const withdrawals=transactions.filter(t=>t.type==="withdrawal"&&t.date<=untilDate).reduce((s,t)=>s+Number(t.amount),0);
-const tradingResult=trades.filter(t=>t.date<=untilDate).reduce((s,t)=>s+Number(t.result),0);
-return{deposits,withdrawals,tradingResult,capital:deposits-withdrawals+tradingResult};
+const deposits=transactions
+.filter(t=>t.type==="deposit"&&t.date<=untilDate)
+.reduce((s,t)=>s+Number(t.amount),0);
+
+const withdrawals=transactions
+.filter(t=>t.type==="withdrawal"&&t.date<=untilDate)
+.reduce((s,t)=>s+Number(t.amount),0);
+
+const tradingResult=trades
+.filter(t=>t.date<=untilDate)
+.reduce((s,t)=>s+Number(t.result),0);
+
+return{
+deposits,
+withdrawals,
+tradingResult,
+capital:deposits-withdrawals+tradingResult
+};
 }
+
 function calculateStats(list=trades){
-const wins=list.filter(t=>Number(t.result)>0),losses=list.filter(t=>Number(t.result)<0),breakeven=list.filter(t=>Number(t.result)===0);
+const wins=list.filter(t=>Number(t.result)>0);
+const losses=list.filter(t=>Number(t.result)<0);
+const breakeven=list.filter(t=>Number(t.result)===0);
+
 const net=list.reduce((s,t)=>s+Number(t.result),0);
 const grossProfit=wins.reduce((s,t)=>s+Number(t.result),0);
 const grossLoss=losses.reduce((s,t)=>s+Number(t.result),0);
-return{net,grossProfit,grossLoss,wins:wins.length,losses:losses.length,breakeven:breakeven.length,total:list.length,winRate:list.length?wins.length/list.length*100:0};
+
+return{
+net,grossProfit,grossLoss,
+wins:wins.length,
+losses:losses.length,
+breakeven:breakeven.length,
+total:list.length,
+winRate:list.length?wins.length/list.length*100:0
+};
 }
-function tradeBadge(result){
-if(Number(result)>0)return'<span class="result-badge result-win win-glow">🏆 WIN</span>';
-if(Number(result)<0)return'<span class="result-badge result-loss">🔻 LOSS</span>';
-return'<span class="result-badge result-even">➖ BREAKEVEN</span>';
-}
-function showWinToast(trade){
-const toast=document.getElementById("winToast");
-document.getElementById("winToastText").textContent=`${trade.pair} · ${money(trade.result)} profit. Keep following your plan!`;
-toast.classList.add("show");
-clearTimeout(toastTimeout);
-toastTimeout=setTimeout(()=>toast.classList.remove("show"),4000);
-}
+
 function updateDashboard(){
-const c=calculateCapital(),s=calculateStats();
+const c=calculateCapital();
+const s=calculateStats();
+
 document.getElementById("totalDeposits").textContent=money(c.deposits);
 document.getElementById("totalWithdrawals").textContent=money(c.withdrawals);
 document.getElementById("availableCapital").textContent=money(c.capital);
+
 document.getElementById("transactionDeposits").textContent=money(c.deposits);
 document.getElementById("transactionWithdrawals").textContent=money(c.withdrawals);
 document.getElementById("transactionCapital").textContent=money(c.capital);
-document.getElementById("availableCapital").className="capital-amount "+(c.capital>=0?"positive":"negative");
+
+document.getElementById("availableCapital").className=
+"capital-amount "+(c.capital>=0?"positive":"negative");
+
 const net=document.getElementById("netProfit");
-net.textContent=money(s.net);net.className="stat-value "+(s.net>=0?"positive":"negative");
+net.textContent=money(s.net);
+net.className="stat-value "+(s.net>=0?"positive":"negative");
+
 document.getElementById("totalTrades").textContent=s.total;
 document.getElementById("winRate").textContent=s.winRate.toFixed(1)+"%";
 document.getElementById("grossProfit").textContent=money(s.grossProfit);
@@ -389,83 +926,205 @@ document.getElementById("grossLoss").textContent=money(s.grossLoss);
 document.getElementById("winningTrades").textContent=s.wins;
 document.getElementById("losingTrades").textContent=s.losses;
 document.getElementById("breakevenTrades").textContent=s.breakeven;
+
+updateJournalLabels();
 }
-function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+
+function toggleSidebar(){
+document.getElementById("sidebar").classList.toggle("open");
+}
+
 function showSection(name,link){
 document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
 document.getElementById(name).classList.add("active");
+
 document.querySelectorAll(".nav-link").forEach(a=>a.classList.remove("active"));
 if(link)link.classList.add("active");
+
 document.getElementById("sidebar").classList.remove("open");
-if(name==="performance"){setTimeout(renderCharts,50);renderPairs()}
+
+const titles={
+dashboard:["Trading Dashboard","Track your trades, capital and performance."],
+calendar:["Trading Calendar","Review your daily trading activity."],
+trades:["Trade History","Review and manage your trades."],
+transactions:["Deposits & Withdrawals","Manage your account transactions."],
+performance:["Trading Performance","Analyze your trading results."],
+advice:["Trading Discipline Centre","Protect your capital and control your emotions."],
+journals:["Journal Management","Save and manage your trading journals."],
+reports:["PDF Reports","Download your trading reports."]
+};
+
+document.getElementById("pageTitle").textContent=titles[name][0];
+document.getElementById("pageSubtitle").textContent=titles[name][1];
+
+if(name==="performance"){
+renderCharts();
+renderPairs();
+}
 if(name==="trades")renderTrades();
 if(name==="transactions")renderTransactions();
 if(name==="calendar")renderCalendar();
+if(name==="journals")renderArchives();
+if(name==="advice")generateAdvice();
 }
 
-/* TRADE MANAGEMENT */
+/* TRADES */
+
+function tradeBadge(result){
+if(Number(result)>0)return '<span class="result-badge result-win">🏆 WIN</span>';
+if(Number(result)<0)return '<span class="result-badge result-loss">🔻 LOSS</span>';
+return '<span class="result-badge result-even">➖ BREAKEVEN</span>';
+}
+
+function showWinToast(trade){
+const toast=document.getElementById("winToast");
+document.getElementById("winToastText").textContent=
+`${trade.pair} · ${money(trade.result)} profit. Keep following your plan!`;
+
+toast.classList.add("show");
+clearTimeout(toastTimeout);
+toastTimeout=setTimeout(()=>toast.classList.remove("show"),4000);
+}
+
 function openTradeModal(date=null){
-editingTradeId=null;document.getElementById("tradeForm").reset();
+editingTradeId=null;
+document.getElementById("tradeForm").reset();
 document.getElementById("tradeModalTitle").textContent="Add New Trade";
 document.getElementById("tradeDate").value=date||localDate();
 document.getElementById("tradeModal").classList.add("show");
 }
-function closeTradeModal(){document.getElementById("tradeModal").classList.remove("show");editingTradeId=null}
+
+function closeTradeModal(){
+document.getElementById("tradeModal").classList.remove("show");
+editingTradeId=null;
+}
+
 document.getElementById("tradeForm").addEventListener("submit",event=>{
 event.preventDefault();
-const trade={id:editingTradeId||Date.now().toString(),date:document.getElementById("tradeDate").value,pair:document.getElementById("tradePair").value.trim().toUpperCase(),direction:document.getElementById("tradeDirection").value,result:Number(document.getElementById("tradeResult").value),notes:document.getElementById("tradeNotes").value.trim()};
-if(!trade.date||!trade.pair||!Number.isFinite(trade.result)){alert("Please complete the required fields.");return}
-if(editingTradeId){const i=trades.findIndex(t=>t.id===editingTradeId);if(i!==-1)trades[i]=trade}
-else trades.push(trade);
+
+const trade={
+id:editingTradeId||Date.now().toString(),
+date:document.getElementById("tradeDate").value,
+pair:document.getElementById("tradePair").value.trim().toUpperCase(),
+direction:document.getElementById("tradeDirection").value,
+result:Number(document.getElementById("tradeResult").value),
+notes:document.getElementById("tradeNotes").value.trim()
+};
+
+if(!trade.date||!trade.pair||!Number.isFinite(trade.result)){
+alert("Please complete the required fields.");
+return;
+}
+
+if(editingTradeId){
+const i=trades.findIndex(t=>t.id===editingTradeId);
+if(i!==-1)trades[i]=trade;
+}else{
+trades.push(trade);
+}
+
 trades.sort((a,b)=>a.date.localeCompare(b.date));
-saveData();closeTradeModal();refreshAll();
+
+saveData();
+closeTradeModal();
+refreshAll();
+
 if(trade.result>0)showWinToast(trade);
 });
+
 function editTrade(id){
-const t=trades.find(x=>x.id===id);if(!t)return;
-editingTradeId=id;document.getElementById("tradeModalTitle").textContent="Edit Trade";
-document.getElementById("tradeDate").value=t.date;document.getElementById("tradePair").value=t.pair;
-document.getElementById("tradeDirection").value=t.direction;document.getElementById("tradeResult").value=t.result;
+const t=trades.find(x=>x.id===id);
+if(!t)return;
+
+editingTradeId=id;
+document.getElementById("tradeModalTitle").textContent="Edit Trade";
+document.getElementById("tradeDate").value=t.date;
+document.getElementById("tradePair").value=t.pair;
+document.getElementById("tradeDirection").value=t.direction;
+document.getElementById("tradeResult").value=t.result;
 document.getElementById("tradeNotes").value=t.notes||"";
+
 document.getElementById("tradeModal").classList.add("show");
 }
+
 function deleteTrade(id){
 if(!confirm("Delete this trade? Your capital will be recalculated."))return;
-trades=trades.filter(t=>t.id!==id);saveData();refreshAll();
+
+trades=trades.filter(t=>t.id!==id);
+saveData();
+refreshAll();
 }
+
 function renderTrades(){
-const tbody=document.getElementById("tradeTable");tbody.innerHTML="";
+const tbody=document.getElementById("tradeTable");
+tbody.innerHTML="";
+
 const search=document.getElementById("searchTrades").value.toLowerCase();
 const filter=document.getElementById("filterResult").value;
+
 const filtered=[...trades].sort((a,b)=>b.date.localeCompare(a.date)).filter(t=>{
 const match=t.pair.toLowerCase().includes(search);
-const result=filter==="all"||(filter==="win"&&t.result>0)||(filter==="loss"&&t.result<0)||(filter==="breakeven"&&t.result===0);
+const result=filter==="all"||
+(filter==="win"&&t.result>0)||
+(filter==="loss"&&t.result<0)||
+(filter==="breakeven"&&t.result===0);
 return match&&result;
 });
-document.getElementById("emptyTrades").style.display=filtered.length?"none":"block";
+
+document.getElementById("emptyTrades").style.display=
+filtered.length?"none":"block";
+
 filtered.forEach(t=>{
 const row=document.createElement("tr");
-const values=[t.date,t.pair,t.direction,money(t.result)];
-values.forEach((v,i)=>{
-const td=document.createElement("td");td.textContent=v;
-if(i===2)td.innerHTML=`<span class="tag ${t.direction==="BUY"?"tag-buy":"tag-sell"}">${t.direction}</span>`;
+
+[t.date,t.pair,t.direction,money(t.result)].forEach((v,i)=>{
+const td=document.createElement("td");
+td.textContent=v;
+
+if(i===2){
+td.innerHTML=`<span class="tag ${t.direction==="BUY"?"tag-buy":"tag-sell"}">${t.direction}</span>`;
+}
 if(i===3)td.className=t.result>=0?"positive":"negative";
+
 row.appendChild(td);
 });
-const status=document.createElement("td");status.innerHTML=tradeBadge(t.result);row.appendChild(status);
-const notes=document.createElement("td");notes.textContent=t.notes||"—";row.appendChild(notes);
+
+const status=document.createElement("td");
+status.innerHTML=tradeBadge(t.result);
+row.appendChild(status);
+
+const notes=document.createElement("td");
+notes.textContent=t.notes||"—";
+row.appendChild(notes);
+
 const actions=document.createElement("td");
-const edit=document.createElement("button");edit.className="action-btn";edit.textContent="Edit";edit.onclick=()=>editTrade(t.id);
-const del=document.createElement("button");del.className="action-btn";del.textContent="Delete";del.onclick=()=>deleteTrade(t.id);
-actions.append(edit,del);row.appendChild(actions);tbody.appendChild(row);
+
+const edit=document.createElement("button");
+edit.className="action-btn";
+edit.textContent="Edit";
+edit.onclick=()=>editTrade(t.id);
+
+const del=document.createElement("button");
+del.className="action-btn";
+del.textContent="Delete";
+del.onclick=()=>deleteTrade(t.id);
+
+actions.append(edit,del);
+row.appendChild(actions);
+tbody.appendChild(row);
 });
 }
 
-/* DEPOSITS AND WITHDRAWALS */
+/* TRANSACTIONS */
+
 function openTransactionModal(id=null){
-editingTransactionId=id;document.getElementById("transactionForm").reset();
+editingTransactionId=id;
+document.getElementById("transactionForm").reset();
+
 if(id){
-const t=transactions.find(x=>x.id===id);if(!t)return;
+const t=transactions.find(x=>x.id===id);
+if(!t)return;
+
 document.getElementById("transactionModalTitle").textContent="Edit Transaction";
 document.getElementById("transactionType").value=t.type;
 document.getElementById("transactionDate").value=t.date;
@@ -475,250 +1134,1003 @@ document.getElementById("transactionNotes").value=t.notes||"";
 document.getElementById("transactionModalTitle").textContent="Add Transaction";
 document.getElementById("transactionDate").value=localDate();
 }
+
 document.getElementById("transactionModal").classList.add("show");
 }
-function closeTransactionModal(){document.getElementById("transactionModal").classList.remove("show");editingTransactionId=null}
+
+function closeTransactionModal(){
+document.getElementById("transactionModal").classList.remove("show");
+editingTransactionId=null;
+}
+
 document.getElementById("transactionForm").addEventListener("submit",event=>{
-event.preventDefault();const amount=Number(document.getElementById("transactionAmount").value);
-if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount greater than zero.");return}
-const t={id:editingTransactionId||Date.now().toString(),type:document.getElementById("transactionType").value,date:document.getElementById("transactionDate").value,amount,notes:document.getElementById("transactionNotes").value.trim()};
-if(!t.date){alert("Please select a transaction date.");return}
-if(editingTransactionId){const i=transactions.findIndex(x=>x.id===editingTransactionId);if(i!==-1)transactions[i]=t}
-else transactions.push(t);
-transactions.sort((a,b)=>a.date.localeCompare(b.date));saveData();closeTransactionModal();refreshAll();
+event.preventDefault();
+
+const amount=Number(document.getElementById("transactionAmount").value);
+
+if(!Number.isFinite(amount)||amount<=0){
+alert("Enter a valid amount greater than zero.");
+return;
+}
+
+const t={
+id:editingTransactionId||Date.now().toString(),
+type:document.getElementById("transactionType").value,
+date:document.getElementById("transactionDate").value,
+amount,
+notes:document.getElementById("transactionNotes").value.trim()
+};
+
+if(!t.date){
+alert("Please select a transaction date.");
+return;
+}
+
+if(editingTransactionId){
+const i=transactions.findIndex(x=>x.id===editingTransactionId);
+if(i!==-1)transactions[i]=t;
+}else{
+transactions.push(t);
+}
+
+transactions.sort((a,b)=>a.date.localeCompare(b.date));
+
+saveData();
+closeTransactionModal();
+refreshAll();
 });
+
 function deleteTransaction(id){
 if(!confirm("Delete this transaction? Your capital will be recalculated."))return;
-transactions=transactions.filter(t=>t.id!==id);saveData();refreshAll();
+
+transactions=transactions.filter(t=>t.id!==id);
+saveData();
+refreshAll();
 }
+
 function renderTransactions(){
-const tbody=document.getElementById("transactionTable");tbody.innerHTML="";
+const tbody=document.getElementById("transactionTable");
+tbody.innerHTML="";
+
 const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));
-document.getElementById("emptyTransactions").style.display=sorted.length?"none":"block";
+
+document.getElementById("emptyTransactions").style.display=
+sorted.length?"none":"block";
+
 sorted.forEach(t=>{
 const row=document.createElement("tr");
-const date=document.createElement("td");date.textContent=t.date;
-const type=document.createElement("td");const tag=document.createElement("span");
-tag.className="tag "+(t.type==="deposit"?"tag-deposit":"tag-withdrawal");tag.textContent=t.type.toUpperCase();type.appendChild(tag);
-const amount=document.createElement("td");amount.textContent=money(t.amount);amount.className=t.type==="deposit"?"positive":"negative";
-const notes=document.createElement("td");notes.textContent=t.notes||"—";
+
+const date=document.createElement("td");
+date.textContent=t.date;
+
+const type=document.createElement("td");
+const tag=document.createElement("span");
+tag.className="tag "+(t.type==="deposit"?"tag-deposit":"tag-withdrawal");
+tag.textContent=t.type.toUpperCase();
+type.appendChild(tag);
+
+const amount=document.createElement("td");
+amount.textContent=money(t.amount);
+amount.className=t.type==="deposit"?"positive":"negative";
+
+const notes=document.createElement("td");
+notes.textContent=t.notes||"—";
+
 const actions=document.createElement("td");
-const edit=document.createElement("button");edit.className="action-btn";edit.textContent="Edit";edit.onclick=()=>openTransactionModal(t.id);
-const del=document.createElement("button");del.className="action-btn";del.textContent="Delete";del.onclick=()=>deleteTransaction(t.id);
-actions.append(edit,del);row.append(date,type,amount,notes,actions);tbody.appendChild(row);
+
+const edit=document.createElement("button");
+edit.className="action-btn";
+edit.textContent="Edit";
+edit.onclick=()=>openTransactionModal(t.id);
+
+const del=document.createElement("button");
+del.className="action-btn";
+del.textContent="Delete";
+del.onclick=()=>deleteTransaction(t.id);
+
+actions.append(edit,del);
+row.append(date,type,amount,notes,actions);
+tbody.appendChild(row);
+});
+}
+
+/* TRADING ADVICE ENGINE */
+
+function getDisciplineData(){
+const today=getRealLocalDate().date;
+
+const todayTrades=trades
+.filter(t=>t.date===today)
+.sort((a,b)=>a.id.localeCompare(b.id));
+
+const todayStats=calculateStats(todayTrades);
+
+let streak=0;
+
+const ordered=[...trades].sort((a,b)=>{
+const dateCompare=b.date.localeCompare(a.date);
+if(dateCompare!==0)return dateCompare;
+return Number(b.id)-Number(a.id);
+});
+
+for(const trade of ordered){
+if(Number(trade.result)<0){
+streak++;
+}else{
+break;
+}
+}
+
+return{
+todayTrades,
+todayStats,
+streak,
+today,
+capital:calculateCapital().capital
+};
+}
+
+function generateAdvice(){
+const data=getDisciplineData();
+
+const alerts=[];
+
+function add(type,title,message){
+alerts.push({type,title,message});
+}
+
+if(data.streak>=3){
+add(
+"warning",
+"🚨 Consecutive Losing Trades",
+`You have recorded ${data.streak} consecutive losses. Consider stopping for the session, reviewing your entries and waiting until you have a clear setup. Do not revenge trade.`
+);
+}else if(data.streak===2){
+add(
+"caution",
+"⚠️ Two Consecutive Losses",
+"Be careful with your next decision. Review your previous trades and avoid entering simply to recover lost money."
+);
+}
+
+if(data.todayTrades.length>=8){
+add(
+"warning",
+"🚨 Overtrading Alert",
+"You have recorded 8 or more trades today. Consider ending your session. More trades do not automatically mean more profits."
+);
+}else if(data.todayTrades.length>=5){
+add(
+"caution",
+"⚠️ High Trading Activity",
+"You have taken several trades today. Check whether every entry genuinely meets your trading plan."
+);
+}
+
+const deposits=calculateCapital().deposits;
+const baseCapital=deposits;
+
+if(baseCapital>0&&data.todayStats.net<=-(baseCapital*0.02)){
+add(
+"warning",
+"🚨 Daily Loss Warning",
+"Your recorded daily losses have reached at least 2% of your total deposited capital. Consider stopping trading and protecting what remains."
+);
+}
+
+if(data.todayStats.net>0&&data.todayTrades.length>0){
+add(
+"good",
+"🏆 Profitable Session",
+"You are currently profitable today. Do not let confidence turn into overtrading. Protect your gains and remain disciplined."
+);
+}
+
+if(data.todayTrades.length===0){
+add(
+"good",
+"🎯 Patience Is Part of Trading",
+"No trades have been recorded today. Do not force a setup. Waiting for a valid opportunity is also a trading decision."
+);
+}
+
+const notesMissing=data.todayTrades.filter(t=>!t.notes||t.notes.length<5).length;
+
+if(notesMissing>0){
+add(
+"caution",
+"📝 Improve Your Trade Journal",
+`${notesMissing} of today's trades have little or no notes. Record your setup, entry reason and lesson learned.`
+);
+}
+
+if(data.todayStats.losses>0&&data.todayStats.net<0){
+add(
+"caution",
+"🧠 Control Your Emotions",
+"After a losing trade, take time to assess your mindset. Never increase your position size just because you want to recover a loss."
+);
+}
+
+if(data.todayStats.total>0&&data.todayStats.wins===data.todayStats.total){
+add(
+"good",
+"⭐ Consistent Results So Far",
+"Your recorded trades today are all winning. Stay patient and avoid becoming overconfident."
+);
+}
+
+if(!data.todayTrades.length){
+document.getElementById("adviceStatus");
+}
+
+const status=document.getElementById("disciplineStatus");
+
+const warnings=alerts.filter(a=>a.type==="warning").length;
+const cautions=alerts.filter(a=>a.type==="caution").length;
+
+status.textContent=warnings?"HIGH RISK":
+cautions?"STAY CAUTIOUS":"DISCIPLINE CHECK";
+
+status.style.background=warnings?"#351c25":cautions?"#332817":"#15372c";
+status.style.color=warnings?"#ff8496":cautions?"#ffb86b":"#36d399";
+
+document.getElementById("adviceTrades").textContent=data.todayStats.total;
+
+const profit=document.getElementById("adviceProfit");
+profit.textContent=money(data.todayStats.net);
+profit.className="stat-value "+(data.todayStats.net>=0?"positive":"negative");
+
+document.getElementById("adviceStreak").textContent=data.streak;
+document.getElementById("adviceWinRate").textContent=
+data.todayStats.winRate.toFixed(1)+"%";
+
+document.getElementById("adviceCount").textContent=
+alerts.length+" advice messages";
+
+document.getElementById("adviceUpdated").textContent=
+"Last checked: "+new Date().toLocaleTimeString();
+
+const container=document.getElementById("adviceList");
+container.innerHTML="";
+
+alerts.forEach(a=>{
+const card=document.createElement("div");
+card.className="advice-card "+a.type;
+
+const heading=document.createElement("h3");
+heading.textContent=a.title;
+
+const message=document.createElement("p");
+message.textContent=a.message;
+
+const time=document.createElement("div");
+time.className="advice-time";
+time.textContent="Based on your journal activity";
+
+card.append(heading,message,time);
+container.appendChild(card);
+});
+
+const preview=document.getElementById("dashboardAdvice");
+preview.innerHTML="";
+
+alerts.slice(0,2).forEach(a=>{
+const card=document.createElement("div");
+card.className="advice-card "+a.type;
+
+const heading=document.createElement("h3");
+heading.textContent=a.title;
+
+const message=document.createElement("p");
+message.textContent=a.message;
+
+card.append(heading,message);
+preview.appendChild(card);
+});
+
+if(!preview.children.length){
+preview.textContent="Your trading discipline is looking good. Keep following your trading plan.";
+}
+
+checkBrowserAlert(alerts);
+
+return alerts;
+}
+
+function requestNotifications(){
+if(!("Notification" in window)){
+alert("Your browser does not support desktop notifications.");
+return;
+}
+
+Notification.requestPermission().then(permission=>{
+if(permission==="granted"){
+document.getElementById("browserNotifications").checked=true;
+alert("Browser notifications enabled!");
+}else{
+alert("Notification permission was not granted. Check your browser settings.");
+}
+});
+}
+
+function checkBrowserAlert(alerts){
+if(!("Notification" in window))return;
+if(Notification.permission!=="granted")return;
+if(!document.getElementById("browserNotifications").checked)return;
+
+const warning=alerts.find(a=>a.type==="warning");
+if(!warning)return;
+
+const key=getRealLocalDate().date+"_"+warning.title+"_"+trades.length;
+
+if(key===lastAdviceNotification)return;
+
+lastAdviceNotification=key;
+
+new Notification("ALUSH Trading Discipline Alert",{
+body:warning.title+" — "+warning.message,
+tag:"alush-trading-warning"
 });
 }
 
 /* CHARTS */
-function chartOptions(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#aaa"}}},scales:{x:{ticks:{color:"#858b94",maxTicksLimit:7},grid:{color:"#25292e"}},y:{ticks:{color:"#858b94",callback:v=>"$"+v},grid:{color:"#25292e"}}}}}
-function getPairData(){
-const pairs={};trades.forEach(t=>{
-if(!pairs[t.pair])pairs[t.pair]={total:0,wins:0,losses:0,count:0};
-pairs[t.pair].total+=Number(t.result);pairs[t.pair].count++;
-if(t.result>0)pairs[t.pair].wins++;if(t.result<0)pairs[t.pair].losses++;
-});return pairs;
+
+function chartOptions(){
+return{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{legend:{labels:{color:"#aaa"}}},
+scales:{
+x:{ticks:{color:"#858b94",maxTicksLimit:7},grid:{color:"#25292e"}},
+y:{ticks:{color:"#858b94",callback:v=>"$"+v},grid:{color:"#25292e"}}
 }
+};
+}
+
+function getPairData(){
+const pairs={};
+
+trades.forEach(t=>{
+if(!pairs[t.pair]){
+pairs[t.pair]={total:0,wins:0,losses:0,count:0};
+}
+
+pairs[t.pair].total+=Number(t.result);
+pairs[t.pair].count++;
+
+if(t.result>0)pairs[t.pair].wins++;
+if(t.result<0)pairs[t.pair].losses++;
+});
+
+return pairs;
+}
+
 function renderCharts(){
 if(typeof Chart==="undefined")return;
-const stats=calculateStats(),sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date));
-let running=0;const values=sorted.map(t=>running+=Number(t.result));
+
+const stats=calculateStats();
+const sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date));
+
+let running=0;
+const values=sorted.map(t=>running+=Number(t.result));
+
 if(equityChart)equityChart.destroy();
-equityChart=new Chart(document.getElementById("equityChart"),{type:"line",data:{labels:sorted.map(t=>t.date),datasets:[{label:"Cumulative P/L",data:values,borderColor:"#c0c0c0",backgroundColor:"rgba(192,192,192,.08)",fill:true,tension:.35,pointRadius:3}]},options:chartOptions()});
+
+equityChart=new Chart(document.getElementById("equityChart"),{
+type:"line",
+data:{
+labels:sorted.map(t=>t.date),
+datasets:[{
+label:"Cumulative P/L",
+data:values,
+borderColor:"#c0c0c0",
+backgroundColor:"rgba(192,192,192,.08)",
+fill:true,
+tension:.35
+}]
+},
+options:chartOptions()
+});
+
 const outcomeData=[stats.wins,stats.losses,stats.breakeven];
-const doughnutOptions={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{color:"#aaa",padding:18}}}};
+
+const doughnutOptions={
+responsive:true,
+maintainAspectRatio:false,
+plugins:{
+legend:{
+position:"bottom",
+labels:{color:"#aaa",padding:18}
+}
+}
+};
+
 if(outcomeChart)outcomeChart.destroy();
-outcomeChart=new Chart(document.getElementById("outcomeChart"),{type:"doughnut",data:{labels:["Wins","Losses","Breakeven"],datasets:[{data:outcomeData,backgroundColor:["#36d399","#ff647c","#a3a3a3"],borderWidth:0}]},options:doughnutOptions});
+
+outcomeChart=new Chart(document.getElementById("outcomeChart"),{
+type:"doughnut",
+data:{
+labels:["Wins","Losses","Breakeven"],
+datasets:[{
+data:outcomeData,
+backgroundColor:["#36d399","#ff647c","#a3a3a3"],
+borderWidth:0
+}]
+},
+options:doughnutOptions
+});
+
 if(performanceOutcomeChart)performanceOutcomeChart.destroy();
-performanceOutcomeChart=new Chart(document.getElementById("performanceOutcomeChart"),{type:"doughnut",data:{labels:["Wins","Losses","Breakeven"],datasets:[{data:outcomeData,backgroundColor:["#36d399","#ff647c","#a3a3a3"],borderWidth:0}]},options:doughnutOptions});
+
+performanceOutcomeChart=new Chart(
+document.getElementById("performanceOutcomeChart"),{
+type:"doughnut",
+data:{
+labels:["Wins","Losses","Breakeven"],
+datasets:[{
+data:outcomeData,
+backgroundColor:["#36d399","#ff647c","#a3a3a3"],
+borderWidth:0
+}]
+},
+options:doughnutOptions
+});
+
 renderPairChart();
 }
+
 function renderPairChart(){
 if(typeof Chart==="undefined")return;
-const pairs=getPairData(),names=Object.keys(pairs);if(pairChart)pairChart.destroy();
-pairChart=new Chart(document.getElementById("pairChart"),{type:"bar",data:{labels:names,datasets:[{label:"Net P/L",data:names.map(n=>pairs[n].total),backgroundColor:names.map(n=>pairs[n].total>=0?"#36d399":"#ff647c"),borderRadius:5}]},options:chartOptions()});
-}
-function renderPairs(){
-const pairs=getPairData(),names=Object.keys(pairs),container=document.getElementById("pairList");container.innerHTML="";
-document.getElementById("emptyPairs").style.display=names.length?"none":"block";
-const maxValue=Math.max(1,...names.map(n=>Math.abs(pairs[n].total)));
-names.sort((a,b)=>pairs[b].total-pairs[a].total);
-names.forEach(name=>{
-const p=pairs[name],row=document.createElement("div");row.className="pair-row";
-const label=document.createElement("div");label.textContent=name;label.style.fontWeight="700";
-const bar=document.createElement("div");bar.className="pair-bar";
-const fill=document.createElement("div");fill.className="pair-fill";fill.style.width=Math.max(2,Math.abs(p.total)/maxValue*100)+"%";fill.style.background=p.total>=0?"#36d399":"#ff647c";bar.appendChild(fill);
-const value=document.createElement("div");value.className="pair-value "+(p.total>=0?"positive":"negative");value.textContent=money(p.total);
-row.append(label,bar,value);container.appendChild(row);
-const details=document.createElement("div");details.style.cssText="color:#858b94;font-size:10px;margin:-5px 0 8px 90px";details.textContent=`${p.count} trades · ${p.wins} wins · ${p.losses} losses`;container.appendChild(details);
+
+const pairs=getPairData();
+const names=Object.keys(pairs);
+
+if(pairChart)pairChart.destroy();
+
+pairChart=new Chart(document.getElementById("pairChart"),{
+type:"bar",
+data:{
+labels:names,
+datasets:[{
+label:"Net P/L",
+data:names.map(n=>pairs[n].total),
+backgroundColor:names.map(n=>pairs[n].total>=0?"#36d399":"#ff647c"),
+borderRadius:5
+}]
+},
+options:chartOptions()
 });
 }
 
-/* CALENDAR WITH AUTOMATIC NAIROBI DATE */
-function changeMonth(amount){
-currentMonth+=amount;if(currentMonth>11){currentMonth=0;currentYear++}
-if(currentMonth<0){currentMonth=11;currentYear--}renderCalendar();
+function renderPairs(){
+const pairs=getPairData();
+const names=Object.keys(pairs);
+const container=document.getElementById("pairList");
+
+container.innerHTML="";
+
+document.getElementById("emptyPairs").style.display=
+names.length?"none":"block";
+
+const maxValue=Math.max(1,...names.map(n=>Math.abs(pairs[n].total)));
+
+names.sort((a,b)=>pairs[b].total-pairs[a].total);
+
+names.forEach(name=>{
+const p=pairs[name];
+
+const row=document.createElement("div");
+row.className="pair-row";
+
+const label=document.createElement("div");
+label.textContent=name;
+label.style.fontWeight="700";
+
+const bar=document.createElement("div");
+bar.className="pair-bar";
+
+const fill=document.createElement("div");
+fill.className="pair-fill";
+fill.style.width=Math.max(2,Math.abs(p.total)/maxValue*100)+"%";
+fill.style.background=p.total>=0?"#36d399":"#ff647c";
+
+bar.appendChild(fill);
+
+const value=document.createElement("div");
+value.className="pair-value "+(p.total>=0?"positive":"negative");
+value.textContent=money(p.total);
+
+row.append(label,bar,value);
+container.appendChild(row);
+
+const details=document.createElement("div");
+details.style.cssText="color:#858b94;font-size:10px;margin:-5px 0 8px 90px";
+details.textContent=`${p.count} trades · ${p.wins} wins · ${p.losses} losses`;
+
+container.appendChild(details);
+});
 }
+
+/* CALENDAR */
+
+function changeMonth(amount){
+currentMonth+=amount;
+
+if(currentMonth>11){
+currentMonth=0;
+currentYear++;
+}
+
+if(currentMonth<0){
+currentMonth=11;
+currentYear--;
+}
+
+renderCalendar();
+}
+
 function renderCalendar(){
 realToday=getRealLocalDate();
-const label=new Date(currentYear,currentMonth,1,12).toLocaleString("en-US",{month:"long",year:"numeric"});
+
+const label=new Date(currentYear,currentMonth,1,12)
+.toLocaleString("en-US",{month:"long",year:"numeric"});
+
 document.getElementById("dashboardMonth").textContent=label;
 document.getElementById("fullMonth").textContent=label;
-buildCalendar("dashboardCalendar");buildCalendar("fullCalendar");
+
+buildCalendar("dashboardCalendar");
+buildCalendar("fullCalendar");
 }
+
 function buildCalendar(id){
-const container=document.getElementById(id);container.innerHTML="";
+const container=document.getElementById(id);
+container.innerHTML="";
+
 ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day=>{
-const h=document.createElement("div");h.className="day-name";h.textContent=day;container.appendChild(h);
+const h=document.createElement("div");
+h.className="day-name";
+h.textContent=day;
+container.appendChild(h);
 });
+
 const first=new Date(currentYear,currentMonth,1,12).getDay();
 const total=new Date(currentYear,currentMonth+1,0,12).getDate();
-for(let i=0;i<first;i++){const blank=document.createElement("div");blank.className="calendar-day empty";container.appendChild(blank)}
+
+for(let i=0;i<first;i++){
+const blank=document.createElement("div");
+blank.className="calendar-day empty";
+container.appendChild(blank);
+}
+
 const today=getRealLocalDate().date;
+
 for(let day=1;day<=total;day++){
 const date=`${currentYear}-${String(currentMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-const dayTrades=trades.filter(t=>t.date===date),dayTransactions=transactions.filter(t=>t.date===date);
+
+const dayTrades=trades.filter(t=>t.date===date);
+const dayTransactions=transactions.filter(t=>t.date===date);
+
 const result=dayTrades.reduce((s,t)=>s+Number(t.result),0);
-const cell=document.createElement("div");cell.className="calendar-day";
+
+const cell=document.createElement("div");
+cell.className="calendar-day";
+
 if(date===today)cell.classList.add("today");
 if(dayTrades.length&&result>0)cell.classList.add("profitable");
 if(dayTrades.length&&result<0)cell.classList.add("unprofitable");
-if(dayTrades.length&&result>0){const trophy=document.createElement("div");trophy.className="day-trophy";trophy.textContent="🏆";cell.appendChild(trophy)}
-const number=document.createElement("div");number.className="day-number";number.textContent=day;cell.appendChild(number);
-if(dayTrades.length){const profit=document.createElement("div");profit.className="day-profit "+(result>=0?"positive":"negative");profit.textContent=(result>=0?"+":"")+money(result);cell.appendChild(profit)}
-if(dayTransactions.length){
-const transactionText=document.createElement("div");transactionText.className="day-trades";
-const deposits=dayTransactions.filter(t=>t.type==="deposit").reduce((s,t)=>s+t.amount,0);
-const withdrawals=dayTransactions.filter(t=>t.type==="withdrawal").reduce((s,t)=>s+t.amount,0);
-transactionText.textContent=`D:${money(deposits)} W:${money(withdrawals)}`;cell.appendChild(transactionText);
+
+if(dayTrades.length&&result>0){
+const trophy=document.createElement("div");
+trophy.className="day-trophy";
+trophy.textContent="🏆";
+cell.appendChild(trophy);
 }
-const count=document.createElement("div");count.className="day-trades";
+
+const number=document.createElement("div");
+number.className="day-number";
+number.textContent=day;
+cell.appendChild(number);
+
+if(dayTrades.length){
+const profit=document.createElement("div");
+profit.className="day-profit "+(result>=0?"positive":"negative");
+profit.textContent=(result>=0?"+":"")+money(result);
+cell.appendChild(profit);
+}
+
+if(dayTransactions.length){
+const transactionText=document.createElement("div");
+transactionText.className="day-trades";
+
+const deposits=dayTransactions.filter(t=>t.type==="deposit")
+.reduce((s,t)=>s+t.amount,0);
+
+const withdrawals=dayTransactions.filter(t=>t.type==="withdrawal")
+.reduce((s,t)=>s+t.amount,0);
+
+transactionText.textContent=`D:${money(deposits)} W:${money(withdrawals)}`;
+cell.appendChild(transactionText);
+}
+
+const count=document.createElement("div");
+count.className="day-trades";
+
 if(dayTrades.length)count.textContent=dayTrades.length+" trade(s)";
-cell.appendChild(count);cell.onclick=()=>openTradeModal(date);container.appendChild(cell);
+
+cell.appendChild(count);
+cell.onclick=()=>openTradeModal(date);
+
+container.appendChild(cell);
 }
 }
 
 /* PDF REPORTS */
+
 function getPeriod(type){
 const selectedDate=document.getElementById("reportDate").value||localDate();
 const selectedMonth=document.getElementById("reportMonth").value||selectedDate.slice(0,7);
 const selectedYear=Number(document.getElementById("reportYear").value)||Number(selectedDate.slice(0,4));
+
 let start,end,title;
-if(type==="daily"){start=selectedDate;end=selectedDate;title="Daily Trading Report"}
-if(type==="weekly"){
-const [y,m,d]=selectedDate.split("-").map(Number);const date=new Date(y,m-1,d,12);
-const day=date.getDay(),offset=day===0?-6:1-day;date.setDate(date.getDate()+offset);
-start=localDate(date);date.setDate(date.getDate()+6);end=localDate(date);title="Weekly Trading Report";
+
+if(type==="daily"){
+start=selectedDate;
+end=selectedDate;
+title="Daily Trading Report";
 }
+
+if(type==="weekly"){
+const [y,m,d]=selectedDate.split("-").map(Number);
+const date=new Date(y,m-1,d,12);
+const day=date.getDay();
+const offset=day===0?-6:1-day;
+
+date.setDate(date.getDate()+offset);
+start=localDate(date);
+
+date.setDate(date.getDate()+6);
+end=localDate(date);
+
+title="Weekly Trading Report";
+}
+
 if(type==="monthly"){
 const [year,month]=selectedMonth.split("-").map(Number);
 start=`${year}-${String(month).padStart(2,"0")}-01`;
-end=localDate(new Date(year,month,0,12));title="Monthly Trading Report";
+end=localDate(new Date(year,month,0,12));
+title="Monthly Trading Report";
 }
-if(type==="yearly"){start=`${selectedYear}-01-01`;end=`${selectedYear}-12-31`;title="Yearly Trading Report"}
+
+if(type==="yearly"){
+start=`${selectedYear}-01-01`;
+end=`${selectedYear}-12-31`;
+title="Yearly Trading Report";
+}
+
 return{start,end,title,type};
 }
+
 function downloadReport(type){
-if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF library could not load. Please check your internet connection and try again.");return}
+if(!window.jspdf||!window.jspdf.jsPDF){
+alert("PDF library could not load. Check your internet connection.");
+return;
+}
+
 const period=getPeriod(type);
-const periodTrades=trades.filter(t=>t.date>=period.start&&t.date<=period.end).sort((a,b)=>a.date.localeCompare(b.date));
-const periodTransactions=transactions.filter(t=>t.date>=period.start&&t.date<=period.end).sort((a,b)=>a.date.localeCompare(b.date));
-const stats=calculateStats(periodTrades),opening=calculateCapital(previousDate(period.start)).capital,closing=calculateCapital(period.end).capital;
-const deposits=periodTransactions.filter(t=>t.type==="deposit").reduce((s,t)=>s+Number(t.amount),0);
-const withdrawals=periodTransactions.filter(t=>t.type==="withdrawal").reduce((s,t)=>s+Number(t.amount),0);
-const doc=new window.jspdf.jsPDF(),pageWidth=doc.internal.pageSize.getWidth();let y=18;
-doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("ALUSH TRADING JOURNAL",14,y);
-y+=9;doc.setFontSize(14);doc.text(period.title,14,y);
-y+=8;doc.setFont("helvetica","normal");doc.setFontSize(9);
+
+const periodTrades=trades.filter(t=>t.date>=period.start&&t.date<=period.end)
+.sort((a,b)=>a.date.localeCompare(b.date));
+
+const periodTransactions=transactions.filter(t=>t.date>=period.start&&t.date<=period.end)
+.sort((a,b)=>a.date.localeCompare(b.date));
+
+const stats=calculateStats(periodTrades);
+
+const opening=calculateCapital(previousDate(period.start)).capital;
+const closing=calculateCapital(period.end).capital;
+
+const deposits=periodTransactions.filter(t=>t.type==="deposit")
+.reduce((s,t)=>s+Number(t.amount),0);
+
+const withdrawals=periodTransactions.filter(t=>t.type==="withdrawal")
+.reduce((s,t)=>s+Number(t.amount),0);
+
+const doc=new window.jspdf.jsPDF();
+const pageWidth=doc.internal.pageSize.getWidth();
+let y=18;
+
+doc.setFont("helvetica","bold");
+doc.setFontSize(19);
+doc.text("ALUSH TRADING JOURNAL",14,y);
+
+y+=9;
+doc.setFontSize(14);
+doc.text(period.title,14,y);
+
+y+=8;
+doc.setFont("helvetica","normal");
+doc.setFontSize(9);
 doc.text(`Period: ${period.start} to ${period.end}`,14,y);
 doc.text(`Generated: ${localDate()}`,pageWidth-14,y,{align:"right"});
-y+=11;doc.setDrawColor(150);doc.line(14,y,pageWidth-14,y);y+=10;
-doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("ACCOUNT SUMMARY",14,y);y+=8;
-const rows=[["Opening capital",money(opening)],["Deposits",money(deposits)],["Withdrawals",money(withdrawals)],["Trading net result",money(stats.net)],["Closing available capital",money(closing)],["Gross profit",money(stats.grossProfit)],["Gross loss",money(stats.grossLoss)],["Total trades",String(stats.total)],["Winning trades",String(stats.wins)],["Losing trades",String(stats.losses)],["Breakeven trades",String(stats.breakeven)],["Win rate",stats.winRate.toFixed(1)+"%"]];
-doc.setFont("helvetica","normal");doc.setFontSize(9);
-rows.forEach(r=>{doc.text(r[0],14,y);doc.text(r[1],pageWidth-14,y,{align:"right"});y+=6});
-y+=5;doc.setDrawColor(150);doc.line(14,y,pageWidth-14,y);y+=9;
-doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("TRANSACTIONS",14,y);y+=8;
-doc.setFontSize(8);doc.text("DATE",14,y);doc.text("TYPE",45,y);doc.text("AMOUNT",85,y);doc.text("NOTES",120,y);y+=5;
+
+y+=11;
+doc.setDrawColor(150);
+doc.line(14,y,pageWidth-14,y);
+
+y+=10;
+doc.setFont("helvetica","bold");
+doc.setFontSize(12);
+doc.text("ACCOUNT SUMMARY",14,y);
+y+=8;
+
+const rows=[
+["Opening capital",money(opening)],
+["Deposits",money(deposits)],
+["Withdrawals",money(withdrawals)],
+["Trading net result",money(stats.net)],
+["Closing available capital",money(closing)],
+["Gross profit",money(stats.grossProfit)],
+["Gross loss",money(stats.grossLoss)],
+["Total trades",String(stats.total)],
+["Winning trades",String(stats.wins)],
+["Losing trades",String(stats.losses)],
+["Breakeven trades",String(stats.breakeven)],
+["Win rate",stats.winRate.toFixed(1)+"%"]
+];
+
 doc.setFont("helvetica","normal");
-if(!periodTransactions.length){doc.text("No deposits or withdrawals in this period.",14,y);y+=7}
+doc.setFontSize(9);
+
+rows.forEach(r=>{
+doc.text(r[0],14,y);
+doc.text(r[1],pageWidth-14,y,{align:"right"});
+y+=6;
+});
+
+y+=5;
+doc.setDrawColor(150);
+doc.line(14,y,pageWidth-14,y);
+
+y+=9;
+doc.setFont("helvetica","bold");
+doc.setFontSize(12);
+doc.text("TRANSACTIONS",14,y);
+y+=8;
+
+doc.setFontSize(8);
+doc.text("DATE",14,y);
+doc.text("TYPE",45,y);
+doc.text("AMOUNT",85,y);
+doc.text("NOTES",120,y);
+y+=5;
+
+doc.setFont("helvetica","normal");
+
+if(!periodTransactions.length){
+doc.text("No deposits or withdrawals in this period.",14,y);
+y+=7;
+}
+
 periodTransactions.forEach(t=>{
-if(y>275){doc.addPage();y=18}
-doc.text(t.date,14,y);doc.text(t.type.toUpperCase(),45,y);doc.text(money(t.amount),85,y);doc.text(doc.splitTextToSize(t.notes||"-",65)[0],120,y);y+=6;
+if(y>275){
+doc.addPage();
+y=18;
+}
+
+doc.text(t.date,14,y);
+doc.text(t.type.toUpperCase(),45,y);
+doc.text(money(t.amount),85,y);
+doc.text(doc.splitTextToSize(t.notes||"-",65)[0],120,y);
+y+=6;
 });
-y+=6;if(y>265){doc.addPage();y=18}
-doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("TRADING ACTIVITY",14,y);y+=8;
-doc.setFontSize(8);doc.text("DATE",14,y);doc.text("PAIR",42,y);doc.text("TYPE",78,y);doc.text("RESULT",105,y);doc.text("NOTES",135,y);y+=6;
+
+y+=6;
+if(y>265){
+doc.addPage();
+y=18;
+}
+
+doc.setFont("helvetica","bold");
+doc.setFontSize(12);
+doc.text("TRADING ACTIVITY",14,y);
+y+=8;
+
+doc.setFontSize(8);
+doc.text("DATE",14,y);
+doc.text("PAIR",42,y);
+doc.text("TYPE",78,y);
+doc.text("RESULT",105,y);
+doc.text("NOTES",135,y);
+y+=6;
+
 doc.setFont("helvetica","normal");
-if(!periodTrades.length){doc.text("No trades recorded in this period.",14,y);y+=7}
+
+if(!periodTrades.length){
+doc.text("No trades recorded in this period.",14,y);
+y+=7;
+}
+
 periodTrades.forEach(t=>{
-if(y>275){doc.addPage();y=18}
-doc.text(t.date,14,y);doc.text(t.pair,42,y);doc.text(t.direction,78,y);doc.text(money(t.result),105,y);doc.text(doc.splitTextToSize(t.notes||"-",60)[0],135,y);y+=6;
+if(y>275){
+doc.addPage();
+y=18;
+}
+
+doc.text(t.date,14,y);
+doc.text(t.pair,42,y);
+doc.text(t.direction,78,y);
+doc.text(money(t.result),105,y);
+doc.text(doc.splitTextToSize(t.notes||"-",60)[0],135,y);
+y+=6;
 });
-y+=8;if(y>275){doc.addPage();y=18}
-doc.setDrawColor(150);doc.line(14,y,pageWidth-14,y);y+=8;
-doc.setFontSize(8);doc.text("ALUSH Trading Journal | Personal trading record",14,y);
+
+y+=8;
+if(y>275){
+doc.addPage();
+y=18;
+}
+
+doc.setDrawColor(150);
+doc.line(14,y,pageWidth-14,y);
+y+=8;
+
+doc.setFontSize(8);
+doc.text("ALUSH Trading Journal | Personal trading record",14,y);
+
 doc.save(`ALUSH-${type}-report-${period.start}-to-${period.end}.pdf`);
 }
+
 function previousDate(dateString){
 const [y,m,d]=dateString.split("-").map(Number);
-const date=new Date(y,m-1,d,12);date.setDate(date.getDate()-1);return localDate(date);
+const date=new Date(y,m-1,d,12);
+date.setDate(date.getDate()-1);
+return localDate(date);
 }
 
 /* CSV AND BACKUP */
+
 function downloadFile(content,filename,type){
-const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),link=document.createElement("a");
-link.href=url;link.download=filename;link.click();URL.revokeObjectURL(url);
+const blob=new Blob([content],{type});
+const url=URL.createObjectURL(blob);
+
+const link=document.createElement("a");
+link.href=url;
+link.download=filename;
+link.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 function exportCSV(){
-const rows=[["Record Type","Date","Pair / Transaction","Direction / Type","Amount","Notes"],...trades.map(t=>["Trade",t.date,t.pair,t.direction,t.result,t.notes||""]),...transactions.map(t=>["Transaction",t.date,"",t.type,t.amount,t.notes||""])];
-const csv=rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+const rows=[
+["Record Type","Date","Pair / Transaction","Direction / Type","Amount","Notes"],
+...trades.map(t=>["Trade",t.date,t.pair,t.direction,t.result,t.notes||""]),
+...transactions.map(t=>["Transaction",t.date,"",t.type,t.amount,t.notes||""])
+];
+
+const csv=rows.map(row=>
+row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")
+).join("\n");
+
 downloadFile(csv,"alush-trading-journal.csv","text/csv");
 }
+
 function exportBackup(){
-downloadFile(JSON.stringify({trades,transactions},null,2),"alush-trading-backup.json","application/json");
+downloadFile(
+JSON.stringify({
+journalName,
+journalCreated,
+trades,
+transactions,
+archives
+},null,2),
+"alush-trading-backup.json",
+"application/json"
+);
 }
+
 function importBackup(event){
-const file=event.target.files[0];if(!file)return;
+const file=event.target.files[0];
+if(!file)return;
+
 const reader=new FileReader();
+
 reader.onload=()=>{
 try{
 const data=JSON.parse(reader.result);
-if(!Array.isArray(data.trades)||!Array.isArray(data.transactions))throw new Error("Invalid backup");
-if(!confirm("Import this backup? It will replace your current journal."))return;
-trades=data.trades;transactions=data.transactions;saveData();refreshAll();alert("Backup imported successfully.");
-}catch(error){alert("Invalid backup file.")}
+
+if(!Array.isArray(data.trades)||!Array.isArray(data.transactions)){
+throw new Error("Invalid backup");
+}
+
+if(!confirm("Import this backup? It will replace your current journal and archived journals.")){
+return;
+}
+
+trades=data.trades;
+transactions=data.transactions;
+archives=Array.isArray(data.archives)?data.archives:[];
+journalName=data.journalName||"Imported Journal";
+journalCreated=data.journalCreated||new Date().toISOString();
+
+saveData();
+refreshAll();
+renderArchives();
+
+alert("Backup imported successfully.");
+
+}catch(error){
+alert("Invalid backup file.");
+}
+
 event.target.value="";
 };
+
 reader.readAsText(file);
 }
 
-/* DATE AUTO-UPDATE AND INITIALIZATION */
+/* AUTOMATIC NAIROBI DATE AND INITIALIZATION */
+
 function updateTodayLabel(){
-document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("en-US",{timeZone:TIME_ZONE,weekday:"short",month:"short",day:"numeric",year:"numeric"}).format(new Date());
+document.getElementById("todayLabel").textContent=
+new Intl.DateTimeFormat("en-US",{
+timeZone:TIME_ZONE,
+weekday:"short",
+month:"short",
+day:"numeric",
+year:"numeric"
+}).format(new Date());
 }
+
 function checkRealDateChange(){
 const current=getRealLocalDate();
+
 if(current.date!==lastKnownDate){
 lastKnownDate=current.date;
-currentMonth=current.month;currentYear=current.year;
+
+currentMonth=current.month;
+currentYear=current.year;
+
 updateTodayLabel();
 renderCalendar();
+
 document.getElementById("reportDate").value=current.date;
 document.getElementById("reportMonth").value=current.date.slice(0,7);
 document.getElementById("reportYear").value=current.year;
+
+generateAdvice();
 }
 }
+
 function refreshAll(){
-updateDashboard();renderTrades();renderTransactions();renderCalendar();renderCharts();renderPairs();
+updateDashboard();
+renderTrades();
+renderTransactions();
+renderCalendar();
+renderCharts();
+renderPairs();
+generateAdvice();
+renderArchives();
 }
+
 updateTodayLabel();
+
 document.getElementById("reportDate").value=realToday.date;
 document.getElementById("reportMonth").value=realToday.date.slice(0,7);
 document.getElementById("reportYear").value=realToday.year;
+
 loadData();
 refreshAll();
+
 setInterval(checkRealDateChange,10000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRealDateChange()});
+
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden){
+checkRealDateChange();
+}
+});
+
 </script>
 </body>
 </html>
